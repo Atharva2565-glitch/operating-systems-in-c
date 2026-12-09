@@ -1,0 +1,7 @@
+*.exe
+*.o
+out/
+bin/
+.idea/
+*.iml
+.vscode/

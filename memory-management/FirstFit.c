@@ -1,0 +1,68 @@
+/*
+ * First Fit memory allocation.
+ *
+ * Each process is placed in the FIRST free block that is big enough.
+ * Fast, but tends to leave small unusable fragments.
+ *
+ * Input : number of blocks + block sizes, then number of processes + sizes
+ * Sample: blocks 100 500 200 300 600, processes 212 417 112 426
+ *         -> P1:P2:P3 allocated, P4 not allocated
+ */
+
+#include <stdio.h>
+
+#define MAX 64
+
+int main(void) {
+    int blocks[MAX], processes[MAX], remaining[MAX];
+    int nb, np, i, j;
+
+    printf("Enter number of blocks: ");
+    if (scanf("%d", &nb) != 1 || nb <= 0 || nb > MAX) {
+        printf("Invalid number of blocks.\n");
+        return 1;
+    }
+    for (i = 0; i < nb; i++) {
+        printf("Block %d size: ", i + 1);
+        if (scanf("%d", &blocks[i]) != 1 || blocks[i] <= 0) {
+            printf("Invalid block size.\n");
+            return 1;
+        }
+        remaining[i] = blocks[i];
+    }
+
+    printf("Enter number of processes: ");
+    if (scanf("%d", &np) != 1 || np <= 0 || np > MAX) {
+        printf("Invalid number of processes.\n");
+        return 1;
+    }
+    for (i = 0; i < np; i++) {
+        printf("Process %d size: ", i + 1);
+        if (scanf("%d", &processes[i]) != 1 || processes[i] <= 0) {
+            printf("Invalid process size.\n");
+            return 1;
+        }
+    }
+
+    int allocated = 0;
+    printf("\nFirst Fit allocation:\n");
+    for (i = 0; i < np; i++) {
+        int placed = -1;
+        for (j = 0; j < nb; j++) {
+            if (remaining[j] >= processes[i]) { /* first block that fits */
+                placed = j;
+                remaining[j] -= processes[i];
+                break;
+            }
+        }
+        if (placed >= 0) {
+            allocated++;
+            printf("Process %d (%d) -> Block %d (%d)\n", i + 1, processes[i],
+                   placed + 1, blocks[placed]);
+        } else {
+            printf("Process %d (%d) -> Not Allocated\n", i + 1, processes[i]);
+        }
+    }
+    printf("\nAllocated: %d of %d processes\n", allocated, np);
+    return 0;
+}
